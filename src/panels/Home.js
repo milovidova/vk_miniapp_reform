@@ -75,6 +75,22 @@ export const Home = ({ id, fetchedUser }) => {
     }
   }
 
+  const handleLogout = () => {
+    setJwt(null)
+    setProjects([])
+    setEmail('')
+    setPassword('')
+    setProjectTitle('')
+    setProjectDescription('')
+    setProjectCategory('')
+    setProjectFeedbackRequest('')
+    setFeedbackContent('')
+    setFeedbackCategory('')
+    setFeedbackHelpful(true)
+    setSelectedProjectId(null)
+    setSelectedProjectFeedbacks([])
+  }
+
   const handleLoadProjects = async () => {
     if (!jwt) {
       showError('Сначала войдите в систему')
@@ -141,7 +157,6 @@ export const Home = ({ id, fetchedUser }) => {
         return
       }
 
-      // очистим форму и перезагрузим список проектов
       setProjectTitle('')
       setProjectDescription('')
       setProjectCategory('')
@@ -193,10 +208,7 @@ export const Home = ({ id, fetchedUser }) => {
         return
       }
 
-      // после отправки перезагрузим фидбеки для проекта
       await handleLoadFeedbacks(projectId)
-
-      // очистим форму
       setFeedbackContent('')
       setFeedbackCategory('')
       setFeedbackHelpful(true)
@@ -229,7 +241,6 @@ export const Home = ({ id, fetchedUser }) => {
         return
       }
 
-      // в data приходит проект с полем feedbacks
       setSelectedProjectId(projectId)
       setSelectedProjectFeedbacks(data.feedbacks || [])
     } catch (e) {
@@ -257,39 +268,58 @@ export const Home = ({ id, fetchedUser }) => {
         </Group>
       )}
 
-      <Group header={<Header size="s">Вход в сервис</Header>}>
-        <Div>
-          <FormLayoutGroup mode="vertical">
-            <FormItem top="Email">
-              <Input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-              />
-            </FormItem>
-            <FormItem top="Пароль">
-              <Input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••"
-              />
-            </FormItem>
-            <FormItem>
-              <Button
-                size="l"
-                stretched
-                mode="primary"
-                loading={loading}
-                onClick={handleSignIn}
-              >
-                Войти
-              </Button>
-            </FormItem>
-          </FormLayoutGroup>
-        </Div>
-      </Group>
+      {/* Блок входа показываем только когда нет jwt */}
+      {!jwt && (
+        <Group header={<Header size="s">Вход в сервис</Header>}>
+          <Div>
+            <FormLayoutGroup mode="vertical">
+              <FormItem top="Email">
+                <Input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                />
+              </FormItem>
+              <FormItem top="Пароль">
+                <Input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••"
+                />
+              </FormItem>
+              <FormItem>
+                <Button
+                  size="l"
+                  stretched
+                  mode="primary"
+                  loading={loading}
+                  onClick={handleSignIn}
+                >
+                  Войти
+                </Button>
+              </FormItem>
+            </FormLayoutGroup>
+          </Div>
+        </Group>
+      )}
+
+      {/* Кнопка выхода показывается только когда jwt есть */}
+      {jwt && (
+        <Group>
+          <Div>
+            <Button
+              size="m"
+              mode="secondary"
+              disabled={loading}
+              onClick={handleLogout}
+            >
+              Выйти
+            </Button>
+          </Div>
+        </Group>
+      )}
 
       {/* Создание проекта */}
       <Group header={<Header size="s">Создать проект</Header>}>
